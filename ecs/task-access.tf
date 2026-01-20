@@ -183,6 +183,14 @@ resource "aws_iam_role_policy_attachment" "ecs_infrastructure_ec2_readonly" {
 
 locals {
   # Create combinations of service ports and allowed ingress CIDRs for ingress rules
+  service_ports = distinct(flatten([ # Retrieve all service ports from ECS configs
+    for service, config in var.ecs_services : [
+      for container in config.container_definitions : [
+        for port_mapping in container.portMappings :
+        port_mapping.containerPort
+      ]
+    ]
+  ]))
   ecs_task_ingress_rules = flatten([
     for cidr in var.allowed_public_ingress_cidrs : [
       for port in local.service_ports : {
@@ -205,14 +213,14 @@ resource "aws_security_group" "ecs_tasks" {
 }
 
 resource "aws_security_group_rule" "ecs_tasks_ingress" {
-  for_each = { for access in local.ecs_task_ingress_rules : access.key => access }
+  for_each = { for port in local.service_ports : tostring(port) => port }
 
   type              = "ingress"
-  description       = "Allow ingress from ${each.value.cidr} on port ${each.value.port} - Managed by Tofu"
-  from_port         = each.value.port
-  to_port           = each.value.port
+  description       = "Allow ingress from the public load balancer on port ${each.value} - Managed by Tofu"
+  from_port         = each.value
+  to_port           = each.value
   protocol          = "tcp"
-  cidr_blocks       = [each.value.cidr]
+  cidr_blocks       = [aws_security_group.alb.id]
   security_group_id = aws_security_group.ecs_tasks.id
 }
 

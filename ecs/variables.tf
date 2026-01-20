@@ -103,6 +103,12 @@ variable "cloudwatch_log_retention_days" {
   default     = 7
 }
 
+variable "enable_alb_access_logs" {
+  description = "Whether to enable access logs for the Application Load Balancer"
+  type        = bool
+  default     = true
+}
+
 # ------------------------------------------------------------------------------
 # ECS Cluster
 # ------------------------------------------------------------------------------
