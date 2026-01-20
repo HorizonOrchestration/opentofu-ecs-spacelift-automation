@@ -215,13 +215,13 @@ resource "aws_security_group" "ecs_tasks" {
 resource "aws_security_group_rule" "ecs_tasks_ingress" {
   for_each = { for port in local.service_ports : tostring(port) => port }
 
-  type              = "ingress"
-  description       = "Allow ingress from the public load balancer on port ${each.value} - Managed by Tofu"
-  from_port         = each.value
-  to_port           = each.value
-  protocol          = "tcp"
-  cidr_blocks       = [aws_security_group.alb.id]
-  security_group_id = aws_security_group.ecs_tasks.id
+  type                     = "ingress"
+  description              = "Allow ingress from the public load balancer on port ${each.value} - Managed by Tofu"
+  from_port                = each.value
+  to_port                  = each.value
+  protocol                 = "tcp"
+  source_security_group_id = [aws_security_group.alb.id]
+  security_group_id        = aws_security_group.ecs_tasks.id
 }
 
 resource "aws_security_group_rule" "ecs_tasks_egress" {
