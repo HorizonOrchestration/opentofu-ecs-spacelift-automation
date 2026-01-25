@@ -122,3 +122,22 @@ variable "create_discovery_service" {
   type        = bool
   default     = true
 }
+
+# ------------------------------------------------------------------------------
+# Load Balancer Configuration
+# ------------------------------------------------------------------------------
+
+variable "domain_name" {
+  description = "Domain name for the service (e.g., example.com)"
+  type        = string
+}
+
+variable "lb_listener_arn" {
+  description = "ARN of the ALB HTTPS listener for routing rules"
+  type        = string
+}
+
+variable "vpc_id" {
+  description = "VPC ID for target group creation"
+  type        = string
+}

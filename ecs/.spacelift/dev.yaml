@@ -17,4 +17,5 @@ skip-check:
 - CKV_AWS_150 # Not enabling deletion protection on dev resources.
 - CKV2_AWS_28 # Not using WAF in dev.
 - CKV_AWS_91  # Disable access logging on dev.
+- CKV_AWS_378 # Temporarily allow HTTP for dev.
 quiet: true

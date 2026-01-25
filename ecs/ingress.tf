@@ -61,28 +61,28 @@ resource "aws_lb" "main" {
   }
 }
 
-# # HTTPS Listener (port 443)
-# resource "aws_lb_listener" "https" {
-#   # HTTPS listener configuration
-#   # - load_balancer_arn
-#   # - port = 443
-#   # - protocol = "HTTPS"
-#   # - ssl_policy
-#   # - certificate_arn (from ACM)
-#   # - default_action (forward to default target group or fixed response)
-# }
+# ACM Certificate lookup for HTTPS
+data "aws_acm_certificate" "domain" {
+  domain      = var.domain_name
+  types       = ["AMAZON_ISSUED"]
+  most_recent = true
+}
 
-# # HTTP Listener (port 80) - redirect to HTTPS
-# resource "aws_lb_listener" "http" {
-#   # HTTP redirect configuration
-#   # - load_balancer_arn
-#   # - port = 80
-#   # - protocol = "HTTP"
-#   # - default_action (redirect to HTTPS)
-# }
+# HTTPS Listener (port 443)
+resource "aws_lb_listener" "https" {
+  load_balancer_arn = aws_lb.main.arn
+  port              = 443
+  protocol          = "HTTPS"
+  certificate_arn   = data.aws_acm_certificate.domain.arn
+  ssl_policy        = "ELBSecurityPolicy-TLS-1-2-2017-01"
 
-# Outputs
-# - alb_arn
-# - alb_dns_name
-# - alb_zone_id
+  default_action {
+    type = "fixed-response"
 
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "No service configured"
+      status_code  = "404"
+    }
+  }
+}

@@ -220,7 +220,7 @@ resource "aws_security_group_rule" "ecs_tasks_ingress" {
   from_port                = each.value
   to_port                  = each.value
   protocol                 = "tcp"
-  source_security_group_id = [aws_security_group.alb.id]
+  source_security_group_id = aws_security_group.alb.id
   security_group_id        = aws_security_group.ecs_tasks.id
 }
 
