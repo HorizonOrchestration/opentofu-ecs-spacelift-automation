@@ -174,8 +174,8 @@ variable "ecs_services" {
       })), [])
       healthCheck = optional(object({
         command     = list(string)
-        interval    = optional(number, 30)
-        timeout     = optional(number, 60)
+        interval    = optional(number, 60)
+        timeout     = optional(number, 30)
         retries     = optional(number, 3)
         startPeriod = optional(number, 60)
       }))
