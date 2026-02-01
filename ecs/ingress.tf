@@ -51,7 +51,7 @@ resource "aws_lb" "main" {
   dynamic "access_logs" {
     for_each = var.enable_alb_access_logs ? [1] : []
     content {
-      bucket  = aws_s3_bucket.ecs_resources[0].bucket
+      bucket  = aws_s3_bucket.ecs_resources.bucket
       enabled = true
     }
   }
