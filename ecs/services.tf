@@ -33,4 +33,9 @@ module "services" {
   task_security_group_id   = aws_security_group.ecs_tasks.id
   subnet_ids               = var.use_private_cidrs ? aws_subnet.ecs_private[*].id : aws_subnet.ecs_public[*].id
   create_discovery_service = each.value.create_discovery_service
+
+  # Load Balancer Configuration
+  domain_name     = var.domain_name
+  lb_listener_arn = aws_lb_listener.https.arn
+  vpc_id          = aws_vpc.ecs.id
 }

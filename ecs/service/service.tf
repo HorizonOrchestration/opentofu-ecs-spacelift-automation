@@ -58,4 +58,13 @@ resource "aws_ecs_service" "service" {
       registry_arn = aws_service_discovery_service.service[0].arn
     }
   }
+
+  dynamic "load_balancer" {
+    for_each = local.backend_containers
+    content {
+      target_group_arn = aws_lb_target_group.container[load_balancer.key].arn
+      container_name   = load_balancer.key
+      container_port   = load_balancer.value.portMappings[0].containerPort
+    }
+  }
 }

@@ -85,7 +85,7 @@ This project mirrors the structure and quality of [HorizonOrchestration/tf-eks-h
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.28.0 |
 
 ## Modules
 
@@ -122,6 +122,8 @@ This project mirrors the structure and quality of [HorizonOrchestration/tf-eks-h
 | [aws_iam_role_policy_attachment.ecs_task_ssm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_internet_gateway.ecs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/internet_gateway) | resource |
 | [aws_kms_key.customer_managed_key](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key) | resource |
+| [aws_lb.main](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb) | resource |
+| [aws_lb_listener.https](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener) | resource |
 | [aws_nat_gateway.ecs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/nat_gateway) | resource |
 | [aws_network_acl.ecs_private](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/network_acl) | resource |
 | [aws_network_acl.ecs_public](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/network_acl) | resource |
@@ -140,8 +142,11 @@ This project mirrors the structure and quality of [HorizonOrchestration/tf-eks-h
 | [aws_s3_bucket_server_side_encryption_configuration.ecs_resources](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_server_side_encryption_configuration) | resource |
 | [aws_s3_bucket_versioning.ecs_resources](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_versioning) | resource |
 | [aws_s3_object.config_files](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_object) | resource |
+| [aws_security_group.alb](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
 | [aws_security_group.ecs_tasks](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
 | [aws_security_group.efs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
+| [aws_security_group_rule.alb_egress_task_sg](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.alb_ingress_https](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
 | [aws_security_group_rule.ecs_tasks_egress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
 | [aws_security_group_rule.ecs_tasks_egress_nfs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
 | [aws_security_group_rule.ecs_tasks_ingress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
@@ -149,6 +154,7 @@ This project mirrors the structure and quality of [HorizonOrchestration/tf-eks-h
 | [aws_subnet.ecs_private](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/subnet) | resource |
 | [aws_subnet.ecs_public](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/subnet) | resource |
 | [aws_vpc.ecs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc) | resource |
+| [aws_acm_certificate.domain](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/acm_certificate) | data source |
 | [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
 | [aws_iam_policy_document.customer_managed_key](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.ecs_infrastructure_assume_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
@@ -172,8 +178,10 @@ This project mirrors the structure and quality of [HorizonOrchestration/tf-eks-h
 | <a name="input_azs"></a> [azs](#input\_azs) | List of availability zones to use for subnets | `list(string)` | <pre>[<br/>  "eu-west-2a",<br/>  "eu-west-2b",<br/>  "eu-west-2c"<br/>]</pre> | no |
 | <a name="input_capacity_provider"></a> [capacity\_provider](#input\_capacity\_provider) | ECS capacity provider to use (FARGATE or FARGATE\_SPOT) | `string` | `"FARGATE"` | no |
 | <a name="input_cloudwatch_log_retention_days"></a> [cloudwatch\_log\_retention\_days](#input\_cloudwatch\_log\_retention\_days) | Number of days to retain CloudWatch logs | `number` | `7` | no |
-| <a name="input_ecs_services"></a> [ecs\_services](#input\_ecs\_services) | Map of ECS services to create | <pre>map(object({<br/>    task_cpu    = optional(number, 512)<br/>    task_memory = optional(number, 1024)<br/>    container_definitions = list(object({<br/>      name              = string<br/>      image             = string<br/>      essential         = optional(bool, true)<br/>      cpu               = optional(number, 0)<br/>      memory            = optional(number)<br/>      memoryReservation = optional(number)<br/>      startTimeout      = optional(number, 60)<br/>      stopTimeout       = optional(number, 120)<br/>      portMappings = optional(list(object({<br/>        name          = string<br/>        containerPort = number<br/>        hostPort      = number<br/>        protocol      = optional(string, "tcp")<br/>      })), [])<br/>      environment = optional(list(object({<br/>        name  = string<br/>        value = string<br/>      })), [])<br/>      secrets = optional(list(object({<br/>        name      = string<br/>        valueFrom = string<br/>      })), [])<br/>      command = optional(list(string), [])<br/>      logConfiguration = optional(object({<br/>        logDriver = optional(string)<br/>        options   = optional(map(string), {})<br/>      }), {})<br/>      mountPoints = optional(list(object({<br/>        sourceVolume  = string<br/>        containerPath = string<br/>        readOnly      = optional(bool, false)<br/>      })), [])<br/>      dependsOn = optional(list(map(string)), [])<br/>    }))<br/>    create_discovery_service = optional(bool, true)<br/>    ebs_volumes = optional(map(object({<br/>      size_in_gb = optional(number, 20)<br/>    })), {})<br/>  }))</pre> | `{}` | no |
+| <a name="input_domain_name"></a> [domain\_name](#input\_domain\_name) | Domain name for the service (e.g., example.com) | `string` | n/a | yes |
+| <a name="input_ecs_services"></a> [ecs\_services](#input\_ecs\_services) | Map of ECS services to create | <pre>map(object({<br/>    task_cpu    = optional(number, 512)<br/>    task_memory = optional(number, 1024)<br/>    container_definitions = list(object({<br/>      name              = string<br/>      image             = string<br/>      essential         = optional(bool, true)<br/>      cpu               = optional(number, 0)<br/>      memory            = optional(number)<br/>      memoryReservation = optional(number)<br/>      startTimeout      = optional(number, 60)<br/>      stopTimeout       = optional(number, 120)<br/>      portMappings = optional(list(object({<br/>        name          = string<br/>        containerPort = number<br/>        hostPort      = number<br/>        protocol      = optional(string, "tcp")<br/>      })), [])<br/>      environment = optional(list(object({<br/>        name  = string<br/>        value = string<br/>      })), [])<br/>      secrets = optional(list(object({<br/>        name      = string<br/>        valueFrom = string<br/>      })), [])<br/>      command = optional(list(string), [])<br/>      logConfiguration = optional(object({<br/>        logDriver = optional(string)<br/>        options   = optional(map(string), {})<br/>      }), {})<br/>      mountPoints = optional(list(object({<br/>        sourceVolume  = string<br/>        containerPath = string<br/>        readOnly      = optional(bool, false)<br/>      })), [])<br/>      healthCheck = optional(object({<br/>        command     = list(string)<br/>        interval    = optional(number, 60)<br/>        timeout     = optional(number, 30)<br/>        retries     = optional(number, 3)<br/>        startPeriod = optional(number, 60)<br/>      }))<br/>      dependsOn = optional(list(map(string)), [])<br/>    }))<br/>    create_discovery_service = optional(bool, true)<br/>    ebs_volumes = optional(map(object({<br/>      size_in_gb = optional(number, 20)<br/>    })), {})<br/>  }))</pre> | `{}` | no |
 | <a name="input_egress_ports"></a> [egress\_ports](#input\_egress\_ports) | List of egress ports to allow | `list(number)` | <pre>[<br/>  443<br/>]</pre> | no |
+| <a name="input_enable_alb_access_logs"></a> [enable\_alb\_access\_logs](#input\_enable\_alb\_access\_logs) | Whether to enable access logs for the Application Load Balancer | `bool` | `true` | no |
 | <a name="input_enable_cloudwatch_logging"></a> [enable\_cloudwatch\_logging](#input\_enable\_cloudwatch\_logging) | Whether to enable CloudWatch logging for VPC Flow Logs | `bool` | `true` | no |
 | <a name="input_enable_container_insights"></a> [enable\_container\_insights](#input\_enable\_container\_insights) | Whether to enable Container Insights for the ECS cluster | `bool` | `true` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | environment tag to apply to resources | `string` | `"dev"` | no |

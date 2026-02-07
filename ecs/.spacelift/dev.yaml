@@ -14,4 +14,8 @@ skip-check:
 - CKV_AWS_144 # Not using cross-region replication.
 - CKV_AWS_18  # Not using access logging.
 - CKV2_AWS_5  # Temp disable until tasks are ready.
+- CKV_AWS_150 # Not enabling deletion protection on dev resources.
+- CKV2_AWS_28 # Not using WAF in dev.
+- CKV_AWS_91  # Disable access logging on dev.
+- CKV_AWS_378 # Temporarily allow HTTP for dev.
 quiet: true

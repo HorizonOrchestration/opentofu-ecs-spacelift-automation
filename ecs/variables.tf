@@ -87,6 +87,11 @@ variable "egress_ports" {
   default     = [443]
 }
 
+variable "domain_name" {
+  description = "Domain name for the service (e.g., example.com)"
+  type        = string
+}
+
 # ------------------------------------------------------------------------------
 # Logging
 # ------------------------------------------------------------------------------
@@ -101,6 +106,12 @@ variable "cloudwatch_log_retention_days" {
   description = "Number of days to retain CloudWatch logs"
   type        = number
   default     = 7
+}
+
+variable "enable_alb_access_logs" {
+  description = "Whether to enable access logs for the Application Load Balancer"
+  type        = bool
+  default     = true
 }
 
 # ------------------------------------------------------------------------------
@@ -161,6 +172,13 @@ variable "ecs_services" {
         containerPath = string
         readOnly      = optional(bool, false)
       })), [])
+      healthCheck = optional(object({
+        command     = list(string)
+        interval    = optional(number, 60)
+        timeout     = optional(number, 30)
+        retries     = optional(number, 3)
+        startPeriod = optional(number, 60)
+      }))
       dependsOn = optional(list(map(string)), [])
     }))
     create_discovery_service = optional(bool, true)
