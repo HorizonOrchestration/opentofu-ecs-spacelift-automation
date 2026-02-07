@@ -18,7 +18,7 @@ resource "aws_lb_target_group" "container" {
     unhealthy_threshold = each.value.healthCheck.retries + 3
     timeout             = each.value.healthCheck.timeout
     interval            = each.value.healthCheck.interval
-    path                = "/" #"/${split("/", each.value.healthCheck.command[1])[3]}"
+    path                = "/${split("/", each.value.healthCheck.command[1])[3]}"
     protocol            = "HTTP"
     matcher             = "200-399"
   }
